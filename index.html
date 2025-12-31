@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life blooms like a flower</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: linear-gradient(to bottom, #ff7e5f, #feb47b, #6a5acd);
+            color: #333;
+            line-height: 1.8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            perspective: 1000px;
+            position: relative;
+        }
+
+        /* 落霞背景 */
+        .sunset-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .sun {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, #ff9966, #ff5e62);
+            border-radius: 50%;
+            top: 15%;
+            right: 15%;
+            box-shadow: 0 0 50px rgba(255, 94, 98, 0.7);
+            animation: sunPulse 8s infinite alternate, sunMove 20s infinite ease-in-out;
+        }
+
+        @keyframes sunPulse {
+            0% { transform: scale(1); box-shadow: 0 0 50px rgba(255, 94, 98, 0.7); }
+            100% { transform: scale(1.1); box-shadow: 0 0 80px rgba(255, 94, 98, 0.9); }
+        }
+
+        @keyframes sunMove {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(10px, -10px) scale(1.05); }
+            50% { transform: translate(-5px, 5px) scale(1.1); }
+            75% { transform: translate(-10px, -5px) scale(1.05); }
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            filter: blur(5px);
+            animation: cloudMove 25s infinite linear;
+        }
+
+        .cloud:nth-child(1) {
+            width: 100px;
+            height: 40px;
+            top: 20%;
+            left: 10%;
+            animation-duration: 25s;
+        }
+
+        .cloud:nth-child(2) {
+            width: 150px;
+            height: 60px;
+            top: 30%;
+            right: 20%;
+            animation-duration: 30s;
+            animation-delay: -5s;
+        }
+
+        .cloud:nth-child(3) {
+            width: 80px;
+            height: 30px;
+            bottom: 25%;
+            left: 15%;
+            animation-duration: 20s;
+            animation-delay: -10s;
+        }
+
+        @keyframes cloudMove {
+            0% { transform: translateX(-100px); opacity: 0.5; }
+            10% { transform: translateX(0); opacity: 0.8; }
+            90% { transform: translateX(calc(100vw - 100px)); opacity: 0.8; }
+            100% { transform: translateX(calc(100vw + 100px)); opacity: 0.5; }
+        }
+
+        /* 飞鸟效果 */
+        .bird {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.5rem;
+            animation: birdFly 15s infinite linear;
+        }
+
+        .bird:nth-child(1) {
+            top: 25%;
+            left: -50px;
+            animation-delay: 0s;
+        }
+
+        .bird:nth-child(2) {
+            top: 35%;
+            left: -50px;
+            animation-delay: 3s;
+            font-size: 1.2rem;
+        }
+
+        .bird:nth-child(3) {
+            top: 45%;
+            left: -50px;
+            animation-delay: 6s;
+            font-size: 1.8rem;
+        }
+
+        @keyframes birdFly {
+            0% { transform: translateX(-50px) translateY(0); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateX(calc(100vw + 50px)) translateY(-20px); opacity: 0; }
+        }
+
+        /* 星星闪烁效果 */
+        .star {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: starTwinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        /* 信封容器 */
+        .envelope-container {
+            position: relative;
+            width: 800px;
+            max-width: 90vw;
+            height: 600px;
+            max-height: 90vh;
+            cursor: pointer;
+            transition: transform 0.5s ease;
+        }
+
+        .envelope-container:hover {
+            transform: translateY(-5px);
+        }
+
+        /* 信封 */
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, rgba(255, 126, 95, 0.9), rgba(254, 180, 123, 0.9));
+            border-radius: 10px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 10;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* 宝可梦装饰 */
+        .pokemon-decor {
+            position: absolute;
+            font-size: 3rem;
+            opacity: 0.6;
+            animation: pokemonFloat 6s infinite ease-in-out;
+        }
+
+        .pokemon-decor:nth-child(1) {
+            top: 15%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .pokemon-decor:nth-child(2) {
+            top: 65%;
+            right: 15%;
+            animation-delay: 2s;
+            font-size: 2.5rem;
+        }
+
+        .pokemon-decor:nth-child(3) {
+            bottom: 25%;
+            left: 20%;
+            animation-delay: 4s;
+            font-size: 3.5rem;
+        }
+
+        @keyframes pokemonFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-15px) rotate(5deg); }
+            50% { transform: translateY(5px) rotate(-5deg); }
+            75% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        /* 信封打开状态 */
+        .envelope.open {
+            transform: rotateX(180deg) translateY(-100px);
+            opacity: 0.7;
+            z-index: 1;
+        }
+
+        /* 信封封口 */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(145deg, rgba(255, 94, 98, 0.9), rgba(255, 165, 0, 0.9));
+            border-radius: 10px 10px 0 0;
+            clip-path: polygon(0% 0%, 100% 0%, 50% 50%);
+            transform-origin: top;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 11;
+        }
+
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        /* 信封提示文字 - 动态标题效果 */
+        .envelope-message {
+            position: absolute;
+            text-align: center;
+            color: #fff;
+            z-index: 12;
+            animation: pulse 2s infinite;
+            width: 80%;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .envelope-message h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4rem;
+            margin-bottom: 20px;
+            position: relative;
+            line-height: 1.3;
+            /* 动态渐变背景 */
+            background: linear-gradient(90deg,
+                #ff9966, #ff5e62, #ff9966,
+                #ffcc00, #ff9966, #ff5e62,
+                #ff9966, #ffcc00, #ff5e62,
+                #ff9966, #ff5e62, #ffcc00);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbowFlow 8s infinite linear, titleGlow 3s infinite alternate;
+            text-shadow: none;
+        }
+
+        /* 彩虹流动效果 */
+        @keyframes rainbowFlow {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* 标题发光效果 */
+        @keyframes titleGlow {
+            0% {
+                filter: drop-shadow(0 0 5px rgba(255, 153, 102, 0.5));
+            }
+            100% {
+                filter: drop-shadow(0 0 15px rgba(255, 94, 98, 0.8))
+                       drop-shadow(0 0 25px rgba(255, 204, 0, 0.6));
+            }
+        }
+
+        /* 标题字母单独动画 */
+        .title-letter {
+            display: inline-block;
+            animation: letterFloat 3s infinite ease-in-out;
+        }
+
+        /* 为每个字母设置不同的动画延迟 */
+        .title-letter:nth-child(1) { animation-delay: 0.0s; }
+        .title-letter:nth-child(2) { animation-delay: 0.1s; }
+        .title-letter:nth-child(3) { animation-delay: 0.2s; }
+        .title-letter:nth-child(4) { animation-delay: 0.3s; }
+        .title-letter:nth-child(5) { animation-delay: 0.4s; }
+        .title-letter:nth-child(6) { animation-delay: 0.5s; }
+        .title-letter:nth-child(7) { animation-delay: 0.6s; }
+        .title-letter:nth-child(8) { animation-delay: 0.7s; }
+        .title-letter:nth-child(9) { animation-delay: 0.8s; }
+        .title-letter:nth-child(10) { animation-delay: 0.9s; }
+        .title-letter:nth-child(11) { animation-delay: 1.0s; }
+        .title-letter:nth-child(12) { animation-delay: 1.1s; }
+        .title-letter:nth-child(13) { animation-delay: 1.2s; }
+        .title-letter:nth-child(14) { animation-delay: 1.3s; }
+        .title-letter:nth-child(15) { animation-delay: 1.4s; }
+        .title-letter:nth-child(16) { animation-delay: 1.5s; }
+        .title-letter:nth-child(17) { animation-delay: 1.6s; }
+        .title-letter:nth-child(18) { animation-delay: 1.7s; }
+        .title-letter:nth-child(19) { animation-delay: 1.8s; }
+        .title-letter:nth-child(20) { animation-delay: 1.9s; }
+        .title-letter:nth-child(21) { animation-delay: 2.0s; }
+        .title-letter:nth-child(22) { animation-delay: 2.1s; }
+
+        @keyframes letterFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .envelope-message p {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 25px;
+            animation: textPulse 2s infinite alternate;
+        }
+
+        @keyframes textPulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+
+        .envelope-message .sub-message {
+            font-size: 1.8rem;
+            color: #fff;
+            margin-top: 30px;
+            opacity: 0.9;
+            font-weight: 500;
+            font-family: 'Dancing Script', cursive;
+            animation: subMessageFlow 6s infinite alternate;
+            background: linear-gradient(90deg, #ffcc00, #ff9966, #ff5e62);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes subMessageFlow {
+            0% {
+                background-position: 0% 50%;
+                text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+            }
+            100% {
+                background-position: 100% 50%;
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        /* 贺卡容器 */
+        .card-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            transform: translateY(50px) rotateX(-10deg);
+            opacity: 0;
+        }
+
+        .card-container.open {
+            transform: translateY(0) rotateX(0);
+            opacity: 1;
+            z-index: 20;
+        }
+
+        /* 贺卡 */
+        .card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(255, 248, 220, 0.95));
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            height: 100%;
+            position: relative;
+            overflow: auto;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            transform-style: preserve-3d;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        /* 贺卡标题效果 */
+        .header h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            animation: fadeIn 1.5s ease, cardTitleFlow 8s infinite alternate;
+            color: #ff7e5f;
+            position: relative;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(90deg, #ff7e5f, #feb47b, #6a5acd, #ff7e5f);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes cardTitleFlow {
+            0% {
+                background-position: 0% 50%;
+                filter: drop-shadow(0 0 5px rgba(255, 126, 95, 0.5));
+            }
+            50% {
+                background-position: 100% 50%;
+                filter: drop-shadow(0 0 10px rgba(254, 180, 123, 0.7));
+            }
+            100% {
+                background-position: 0% 50%;
+                filter: drop-shadow(0 0 15px rgba(106, 90, 205, 0.6));
+            }
+        }
+
+        .header .subtitle {
+            font-size: 1.5rem;
+            color: #feb47b;
+            font-weight: 400;
+            animation: fadeIn 2s ease, subtitleColorShift 6s infinite alternate;
+            font-style: italic;
+        }
+
+        @keyframes subtitleColorShift {
+            0% { color: #feb47b; }
+            50% { color: #6a5acd; }
+            100% { color: #ff7e5f; }
+        }
+
+        .divider {
+            height: 2px;
+            width: 120px;
+            background: linear-gradient(to right, transparent, #ff7e5f, transparent);
+            margin: 25px auto;
+            animation: expand 1.5s ease, dividerShimmer 3s infinite alternate;
+        }
+
+        @keyframes dividerShimmer {
+            0% { opacity: 0.7; background: linear-gradient(to right, transparent, #ff7e5f, transparent); }
+            50% { opacity: 1; background: linear-gradient(to right, transparent, #ffcc00, #ff7e5f, #ffcc00, transparent); }
+            100% { opacity: 0.7; background: linear-gradient(to right, transparent, #ff7e5f, transparent); }
+        }
+
+        @keyframes expand {
+            0% { width: 0; }
+            100% { width: 120px; }
+        }
+
+        .content {
+            font-size: 1.15rem;
+            text-align: justify;
+            margin-bottom: 30px;
+            color: #555;
+        }
+
+        .content p {
+            margin-bottom: 25px;
+            padding-left: 20px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            animation: slideIn 0.8s ease forwards;
+            opacity: 0;
+        }
+
+        .content p:hover {
+            border-left: 3px solid #ff7e5f;
+            padding-left: 25px;
+            background-color: rgba(255, 126, 95, 0.05);
+            transform: translateX(5px);
+        }
+
+        .content p:nth-child(1) { animation-delay: 0.2s; }
+        .content p:nth-child(2) { animation-delay: 0.4s; }
+        .content p:nth-child(3) { animation-delay: 0.6s; }
+        .content p:nth-child(4) { animation-delay: 0.8s; }
+        .content p:nth-child(5) { animation-delay: 1.0s; }
+        .content p:nth-child(6) { animation-delay: 1.2s; }
+        .content p:nth-child(7) { animation-delay: 1.4s; }
+        .content p:nth-child(8) { animation-delay: 1.6s; }
+
+        @keyframes slideIn {
+            0% {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .emoji {
+            font-size: 1.5rem;
+            vertical-align: middle;
+            margin: 0 5px;
+            display: inline-block;
+            animation: emojiWobble 3s infinite ease-in-out;
+        }
+
+        @keyframes emojiWobble {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            75% { transform: rotate(-5deg); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px dashed #ffb347;
+            animation: fadeIn 2.5s ease;
+        }
+
+        .footer p {
+            font-size: 1.3rem;
+            color: #ff7e5f;
+            font-weight: 700;
+            letter-spacing: 1px;
+            animation: footerTextGlow 5s infinite alternate;
+        }
+
+        @keyframes footerTextGlow {
+            0% { color: #ff7e5f; text-shadow: 0 0 5px rgba(255, 126, 95, 0.3); }
+            50% { color: #6a5acd; text-shadow: 0 0 10px rgba(106, 90, 205, 0.5); }
+            100% { color: #ff7e5f; text-shadow: 0 0 5px rgba(255, 126, 95, 0.3); }
+        }
+
+        .pokemon-icon {
+            position: absolute;
+            font-size: 3rem;
+            opacity: 0.8;
+            z-index: 5;
+        }
+
+        .pokemon-icon.psyduck {
+            top: 10%;
+            right: 8%;
+            animation: floatUpDown 3s infinite ease-in-out, psyduckDance 5s infinite alternate;
+            color: #ffcc00;
+        }
+
+        .pokemon-icon.squirtle {
+            bottom: 15%;
+            left: 5%;
+            animation: floatUpDown 4s infinite ease-in-out, squirtleSpin 8s infinite linear;
+            animation-delay: 1s;
+            color: #6fa3ff;
+        }
+
+        @keyframes floatUpDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes psyduckDance {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            75% { transform: rotate(-5deg); }
+        }
+
+        @keyframes squirtleSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .signature {
+            text-align: right;
+            margin-top: 40px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: #ff7e5f;
+            animation: fadeIn 3s ease, signatureGlow 4s infinite alternate;
+            position: relative;
+        }
+
+        @keyframes signatureGlow {
+            0% {
+                color: #ff7e5f;
+                text-shadow: 0 0 5px rgba(255, 126, 95, 0.3);
+            }
+            100% {
+                color: #ff5e62;
+                text-shadow: 0 0 10px rgba(255, 94, 98, 0.6);
+            }
+        }
+
+        .close-card {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 126, 95, 0.8);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 30;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .close-card:hover {
+            background: rgba(255, 94, 98, 0.9);
+            transform: scale(1.1);
+        }
+
+        .card-container.open .close-card {
+            opacity: 1;
+        }
+
+        /* 背景光点效果 */
+        .light-spot {
+            position: fixed;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: lightMove 20s infinite alternate ease-in-out;
+            z-index: -1;
+        }
+
+        .light-spot:nth-child(1) {
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .light-spot:nth-child(2) {
+            bottom: 10%;
+            right: 15%;
+            animation-delay: 5s;
+            width: 150px;
+            height: 150px;
+        }
+
+        @keyframes lightMove {
+            0% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -20px) scale(1.2); }
+            50% { transform: translate(-20px, 30px) scale(0.9); }
+            75% { transform: translate(20px, 20px) scale(1.1); }
+            100% { transform: translate(-30px, -10px) scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 2.8rem;
+            }
+
+            .content {
+                font-size: 1.05rem;
+            }
+
+            .pokemon-icon {
+                font-size: 2.5rem;
+            }
+
+            .envelope-message h2 {
+                font-size: 2.8rem;
+            }
+
+            .pokemon-decor {
+                font-size: 2.5rem;
+            }
+
+            .sun {
+                width: 80px;
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 落霞背景 -->
+    <div class="sunset-bg" id="sunsetBg">
+        <div class="sun"></div>
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+
+        <!-- 光点效果 -->
+        <div class="light-spot"></div>
+        <div class="light-spot"></div>
+    </div>
+
+    <!-- 信封容器 -->
+    <div class="envelope-container" id="envelopeContainer">
+        <!-- 信封 -->
+        <div class="envelope" id="envelope">
+            <div class="pokemon-decor">🐢</div>
+            <div class="pokemon-decor">🦆</div>
+            <div class="pokemon-decor">🌀</div>
+            <div class="envelope-flap"></div>
+            <div class="envelope-message">
+                <h2 id="dynamicTitle">Life blooms like a flower</h2>
+                <p><i class="fas fa-hand-point-up"></i> Click to open the card</p>
+                <div class="sub-message">To Jenny</div>
+            </div>
+        </div>
+
+        <!-- 贺卡容器 -->
+        <div class="card-container" id="cardContainer">
+            <button class="close-card" id="closeCard">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="card">
+                <!-- 宝可梦图标 -->
+                <div class="pokemon-icon psyduck">🦆</div>
+                <div class="pokemon-icon squirtle">🐢</div>
+
+                <div class="header">
+                    <h1>To Jenny</h1>
+                    <div class="subtitle">A letter from the heart</div>
+                    <div class="divider"></div>
+                </div>
+
+                <div class="content">
+                    <p>新年快乐！最近的天气真是太好啦，天空是干净的湖蓝色，时间也好像被阳光晒得慢悠悠的。可能是因为生命里突然闯入了喜欢的人，让我不知不觉就忽略了许多烦恼和阴天吧<span class="emoji">૮ ・ﻌ・ა</span>，</p>
+
+                    <p>其实我想象过很多次和你在一起的画面：一起吃饭，一起在图书馆学习，一起玩同一款游戏……可这些念头总是很快又悄悄溜走。可能Jenny在我眼中一直都是让我小心翼翼观察着仰视着的人吧。</p>
+
+                    <p>直到那天，我们一起撸猫，一起看电影，你还轻轻靠在我肩上——我才发现了一个更温柔、更细腻、更真实的你，一个愿意与我并肩向前的你。那个晚上，我反复回想着和你在一起的每个瞬间，还有你写给我的那些话。心里忽然觉得，只要和喜欢的人在一起，做什么都那么美好。</p>
+
+                    <p>有件事很想告诉你：我可能是那种习惯保持一点距离人。有时候需要独自整理生活中的琐碎，才能更纯粹、更完整地去爱和珍惜。这不是疏远，而是我想用更好的自己来爱你。<span class="emoji">૮₍˶ᵔᵕᵔ˶₎ა</span>，</p>
+
+                    <p>平时思绪很多，但大多都自己藏起来了。不想让我所珍惜的人担心，总想着怎么把注意力放在愉快的事情上。但是现在如果我挤压了很久的情绪使我陷入悲伤了，也希望你不要太过担心，如果我发现我的情绪和低落我也会及时和你说的而且我的自我调节能力还是很强的，一个小小的拥抱，或者一个问候就可以马上调整过来。</p>
+
+                    <p>我也希望你知道：我真的很珍惜你，也会用行动去证明。包括自觉和异性保持合适的距离，这一点你可以完全放心。我会不断反思自己，无论是在性格、行为还是细节上，都希望能为你做得更好。</p>
+
+                    <p>所以无论结局和未来如何我都希望我们可以无限进步，也希望你可以对所有事情都乐观面对，每一天都能遇见值得开心的小事。（真的好久没写这么多字）</p>
+                </div>
+
+                <div class="footer">
+                    <p>May every day be filled with sunshine and warmth</p>
+                </div>
+
+                <div class="signature">
+                    —— 阿鹅
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 创建动态标题效果 - 将每个字母包裹在span中
+        function createDynamicTitle() {
+            const title = document.getElementById('dynamicTitle');
+            const text = title.textContent;
+            title.innerHTML = '';
+
+            for (let i = 0; i < text.length; i++) {
+                const span = document.createElement('span');
+                span.className = 'title-letter';
+                span.textContent = text[i];
+                span.style.animationDelay = `${i * 0.1}s`;
+                title.appendChild(span);
+            }
+        }
+
+        // 创建背景星星
+        function createStars() {
+            const sunsetBg = document.getElementById('sunsetBg');
+            const starCount = 30;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                star.style.width = `${Math.random() * 3 + 1}px`;
+                star.style.height = star.style.width;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.animationDelay = `${Math.random() * 3}s`;
+
+                sunsetBg.appendChild(star);
+            }
+        }
+
+        // 创建飞鸟效果
+        function createBirds() {
+            const sunsetBg = document.getElementById('sunsetBg');
+            const birdCount = 5;
+
+            for (let i = 0; i < birdCount; i++) {
+                const bird = document.createElement('div');
+                bird.classList.add('bird');
+                bird.innerHTML = '🕊️';
+                bird.style.animationDuration = `${15 + Math.random() * 10}s`;
+                bird.style.animationDelay = `${Math.random() * 10}s`;
+                bird.style.top = `${20 + Math.random() * 60}%`;
+
+                sunsetBg.appendChild(bird);
+            }
+        }
+
+        // 创建落霞光线效果
+        function createSunbeams() {
+            const sunsetBg = document.getElementById('sunsetBg');
+            const beamCount = 8;
+
+            for (let i = 0; i < beamCount; i++) {
+                const beam = document.createElement('div');
+                beam.style.position = 'absolute';
+                beam.style.width = '2px';
+                beam.style.height = '300px';
+                beam.style.background = 'linear-gradient(to bottom, rgba(255,255,255,0.1), transparent)';
+                beam.style.left = `${Math.random() * 100}%`;
+                beam.style.top = '0';
+                beam.style.transformOrigin = 'top';
+                beam.style.transform = `rotate(${Math.random() * 30 - 15}deg)`;
+                beam.style.animation = `beamSway ${10 + Math.random() * 10}s infinite alternate ease-in-out`;
+                beam.style.opacity = '0.3';
+
+                // 添加光束摆动动画
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes beamSway {
+                        0% { transform: rotate(${Math.random() * 30 - 15}deg) translateY(0); opacity: 0.2; }
+                        50% { opacity: 0.4; }
+                        100% { transform: rotate(${Math.random() * 30 - 15}deg) translateY(20px); opacity: 0.2; }
+                    }
+                `;
+                document.head.appendChild(style);
+
+                sunsetBg.appendChild(beam);
+            }
+        }
+
+        // 信封和贺卡交互
+        const envelopeContainer = document.getElementById('envelopeContainer');
+        const envelope = document.getElementById('envelope');
+        const cardContainer = document.getElementById('cardContainer');
+        const closeCard = document.getElementById('closeCard');
+        let isCardOpen = false;
+
+        // 打开贺卡
+        function openCard() {
+            if (isCardOpen) return;
+
+            isCardOpen = true;
+            envelope.classList.add('open');
+
+            // 延迟显示贺卡，配合信封动画
+            setTimeout(() => {
+                cardContainer.classList.add('open');
+            }, 500);
+
+            // 创建宝可梦漂浮效果
+            createPokemonEffects();
+        }
+
+        // 关闭贺卡
+        function closeCardHandler() {
+            if (!isCardOpen) return;
+
+            isCardOpen = false;
+            cardContainer.classList.remove('open');
+
+            setTimeout(() => {
+                envelope.classList.remove('open');
+            }, 300);
+        }
+
+        // 创建宝可梦特效
+        function createPokemonEffects() {
+            const card = document.querySelector('.card');
+
+            // 创建可达鸭特效
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    const psyduck = document.createElement('div');
+                    psyduck.innerHTML = '🦆';
+                    psyduck.style.position = 'absolute';
+                    psyduck.style.fontSize = '2rem';
+                    psyduck.style.zIndex = '5';
+                    psyduck.style.opacity = '0.7';
+                    psyduck.style.animation = `psyduckFloat ${3 + Math.random() * 2}s ease-in-out`;
+
+                    // 随机位置
+                    const left = 10 + Math.random() * 80;
+                    const top = 10 + Math.random() * 80;
+                    psyduck.style.left = `${left}%`;
+                    psyduck.style.top = `${top}%`;
+
+                    // 添加动画
+                    const style = document.createElement('style');
+                    style.textContent = `
+                        @keyframes psyduckFloat {
+                            0%, 100% { transform: translateY(0) rotate(0deg); }
+                            25% { transform: translateY(-10px) rotate(5deg); }
+                            50% { transform: translateY(5px) rotate(-5deg); }
+                            75% { transform: translateY(-5px) rotate(3deg); }
+                        }
+                    `;
+                    document.head.appendChild(style);
+
+                    card.appendChild(psyduck);
+
+                    // 5秒后移除
+                    setTimeout(() => {
+                        psyduck.remove();
+                    }, 5000);
+                }, i * 500);
+            }
+
+            // 创建杰尼龟泡泡特效
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    bubble.innerHTML = '💦';
+                    bubble.style.position = 'absolute';
+                    bubble.style.fontSize = '1.5rem';
+                    bubble.style.zIndex = '5';
+                    bubble.style.opacity = '0.6';
+                    bubble.style.animation = `bubbleRise ${2 + Math.random() * 2}s ease-in-out`;
+
+                    // 随机位置
+                    const left = 10 + Math.random() * 80;
+                    const top = 80 + Math.random() * 20;
+                    bubble.style.left = `${left}%`;
+                    bubble.style.top = `${top}%`;
+
+                    // 添加动画
+                    const style = document.createElement('style');
+                    style.textContent = `
+                        @keyframes bubbleRise {
+                            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+                            50% { opacity: 0.8; }
+                            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+                        }
+                    `;
+                    document.head.appendChild(style);
+
+                    card.appendChild(bubble);
+
+                    // 3秒后移除
+                    setTimeout(() => {
+                        bubble.remove();
+                    }, 3000);
+                }, i * 300);
+            }
+        }
+
+        // 点击信封打开贺卡
+        envelopeContainer.addEventListener('click', function(e) {
+            if (!isCardOpen && !e.target.closest('.close-card')) {
+                openCard();
+            }
+        });
+
+        // 点击关闭按钮关闭贺卡
+        closeCard.addEventListener('click', function(e) {
+            e.stopPropagation();
+            closeCardHandler();
+        });
+
+        // 按ESC键也可以关闭贺卡
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && isCardOpen) {
+                closeCardHandler();
+            }
+        });
+
+        // 段落逐个显示效果
+        const paragraphs = document.querySelectorAll('.content p');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateX(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        paragraphs.forEach(p => observer.observe(p));
+
+        // 添加点击贺卡特效
+        cardContainer.addEventListener('click', function(e) {
+            if (e.target.closest('.card') && !e.target.closest('.close-card')) {
+                const x = e.clientX;
+                const y = e.clientY;
+
+                // 创建宝可梦泡泡特效
+                for (let i = 0; i < 2; i++) {
+                    setTimeout(() => {
+                        const bubble = document.createElement('div');
+                        bubble.innerHTML = Math.random() > 0.5 ? '🌀' : '💦';
+                        bubble.style.position = 'fixed';
+                        bubble.style.left = (x + Math.random() * 50 - 25) + 'px';
+                        bubble.style.top = (y + Math.random() * 50 - 25) + 'px';
+                        bubble.style.fontSize = (20 + Math.random() * 20) + 'px';
+                        bubble.style.pointerEvents = 'none';
+                        bubble.style.zIndex = '9999';
+                        bubble.style.opacity = '0.8';
+                        bubble.style.transform = 'translate(-50%, -50%)';
+                        bubble.style.animation = `bubbleFloat ${1 + Math.random()}s ease forwards`;
+
+                        // 添加动画
+                        const style = document.createElement('style');
+                        style.textContent = `
+                            @keyframes bubbleFloat {
+                                0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+                                50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; }
+                                100% { transform: translate(-50%, -100%) scale(0.8); opacity: 0; }
+                            }
+                        `;
+                        document.head.appendChild(style);
+
+                        document.body.appendChild(bubble);
+
+                        setTimeout(() => {
+                            bubble.remove();
+                        }, 1000);
+                    }, i * 100);
+                }
+            }
+        });
+
+        // 页面加载完成后的初始化
+        window.addEventListener('load', function() {
+            // 创建动态标题
+            createDynamicTitle();
+
+            // 创建背景效果
+            createStars();
+            createBirds();
+            createSunbeams();
+
+            // 显示提示信息
+            setTimeout(() => {
+                const hint = document.createElement('div');
+                hint.innerHTML = 'Click envelope to open card';
+                hint.style.position = 'fixed';
+                hint.style.bottom = '20px';
+                hint.style.left = '50%';
+                hint.style.transform = 'translateX(-50%)';
+                hint.style.backgroundColor = 'rgba(255, 126, 95, 0.9)';
+                hint.style.color = 'white';
+                hint.style.padding = '10px 20px';
+                hint.style.borderRadius = '20px';
+                hint.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.2)';
+                hint.style.fontSize = '0.9rem';
+                hint.style.zIndex = '50';
+                hint.style.animation = 'fadeIn 0.5s ease';
+
+                document.body.appendChild(hint);
+
+                setTimeout(() => {
+                    hint.style.opacity = '0';
+                    hint.style.transition = 'opacity 0.5s ease';
+                    setTimeout(() => hint.remove(), 500);
+                }, 3000);
+            }, 1000);
+        });
+
+        // 鼠标移动时的互动效果
+        document.addEventListener('mousemove', function(e) {
+            // 创建跟随鼠标的微光点
+            const light = document.createElement('div');
+            light.style.position = 'fixed';
+            light.style.left = e.clientX + 'px';
+            light.style.top = e.clientY + 'px';
+            light.style.width = '20px';
+            light.style.height = '20px';
+            light.style.background = 'radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 70%)';
+            light.style.borderRadius = '50%';
+            light.style.pointerEvents = 'none';
+            light.style.zIndex = '9998';
+            light.style.transform = 'translate(-50%, -50%)';
+
+            document.body.appendChild(light);
+
+            setTimeout(() => {
+                light.remove();
+            }, 500);
+        });
+
+        // 标题交互效果
+        const dynamicTitle = document.getElementById('dynamicTitle');
+        dynamicTitle.addEventListener('mouseover', function() {
+            // 鼠标悬停时加速动画
+            const letters = document.querySelectorAll('.title-letter');
+            letters.forEach(letter => {
+                letter.style.animationDuration = '1s';
+            });
+
+            // 添加彩虹光晕
+            dynamicTitle.style.animation = 'rainbowFlow 2s infinite linear, titleGlow 1s infinite alternate';
+        });
+
+        dynamicTitle.addEventListener('mouseout', function() {
+            // 鼠标离开时恢复动画
+            const letters = document.querySelectorAll('.title-letter');
+            letters.forEach(letter => {
+                letter.style.animationDuration = '3s';
+            });
+
+            // 恢复原动画
+            dynamicTitle.style.animation = 'rainbowFlow 8s infinite linear, titleGlow 3s infinite alternate';
+        });
+    </script>
+</body>
+</html>
